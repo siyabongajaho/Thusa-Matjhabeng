@@ -73,6 +73,10 @@ label.btn{cursor:pointer}
 .rgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .rbtn{display:flex;flex-direction:column;align-items:center;gap:2px;padding:14px 4px;border:0;border-radius:14px;background:linear-gradient(135deg,var(--pri),var(--grn));color:var(--onpri);font:inherit;font-weight:700;font-size:.95rem;cursor:pointer;box-shadow:0 4px 12px rgba(11,122,59,.3)}
 .rbtn span{font-size:1.8rem}.rbtn small{font-size:.7rem;font-weight:600;opacity:.9}
+.dl{display:flex;flex-direction:column;gap:4px;font-size:.85rem;font-weight:700;color:var(--mut)}
+.dl input{width:100%;margin:0;padding:12px;font:inherit;border:2px solid var(--bd);border-radius:12px;background:var(--bg);color:var(--tx);color-scheme:light}
+:root[data-theme="dark"] .dl input{color-scheme:dark}
+.rbtn[aria-pressed="true"]{outline:3px solid var(--tx);outline-offset:2px}
 </style>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
@@ -126,8 +130,10 @@ label.btn{cursor:pointer}
 <div class="fld"><span>🔑</span><input type="password" id="lp" placeholder="Password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Password"></div>
 <button class="btn go" id="lgo">🔓 Log in</button><p class="err" id="lerr" hidden></p></div>
 <div id="pn" hidden>
-<div class="card"><h2>📄 PDF reports</h2><p class="hint">Download a summary for the municipality.</p>
-<div class="rgrid"><button class="rbtn" data-r="day"><span>📅</span>Daily<small>Today</small></button><button class="rbtn" data-r="week"><span>🗓️</span>Weekly<small>Last 7 days</small></button><button class="rbtn" data-r="month"><span>📆</span>Monthly<small>This month</small></button></div>
+<div class="card"><h2>📄 PDF reports</h2><p class="hint">Tap a quick option, or choose your own dates, then download.</p>
+<div class="rgrid"><button class="rbtn" aria-pressed="false" data-r="day"><span>📅</span>Daily<small>Today</small></button><button class="rbtn" aria-pressed="false" data-r="week"><span>🗓️</span>Weekly<small>Last 7 days</small></button><button class="rbtn" aria-pressed="false" data-r="month"><span>📆</span>Monthly<small>This month</small></button></div>
+<div class="row" style="margin-top:14px"><label class="dl">📅 From<input type="date" id="rf"></label><label class="dl">📅 To<input type="date" id="rt"></label></div>
+<button class="btn go" id="rgo">📥 Download PDF report</button>
 <p class="err" id="rmsg" hidden></p></div>
 <button class="btn alt" id="sref" style="margin:0 0 12px">🔄 Refresh reports</button>
 <p class="err" id="smsg" hidden></p>
@@ -140,7 +146,7 @@ label.btn{cursor:pointer}
 <a class="wa" id="wa" href="https://wa.me/27733135216?text=Hi%20Matjhabeng%20Municipality%2C%20I%20need%20help%20with%20a%20problem." target="_blank" rel="noopener" aria-label="Chat on WhatsApp">
 <svg viewBox="0 0 32 32"><path d="M16 3a13 13 0 0 0-11 19.8L3 29l6.4-2A13 13 0 1 0 16 3zm0 2.4a10.6 10.6 0 1 1-5.6 19.6l-.4-.2-3.8 1.2 1.2-3.7-.3-.4A10.6 10.6 0 0 1 16 5.4zm-4 5.2c-.3 0-.8.1-1.2.6-.4.5-1.5 1.4-1.5 3.500s1.600 4.100 1.800 4.400c.2.300 3.100 4.900 7.600 6.700 3.700 1.500 4.500 1.200 5.300 1.100.8-.1 2.600-1.100 3-2.100.4-1 .4-1.900.3-2.100-.1-.2-.4-.3-.8-.5l-2.700-1.300c-.4-.1-.6-.2-.9.200l-1.200 1.500c-.2.300-.5.300-.9.100-.4-.2-1.700-.6-3.200-2-1.200-1.100-2-2.400-2.200-2.800-.2-.4 0-.6.200-.8l.6-.7c.2-.2.300-.4.400-.7.100-.3.100-.5 0-.7l-1.200-3c-.3-.8-.7-.7-.9-.7z"/></svg></a>
 
-<footer>Matjhabeng Local Municipality · Welkom · Virginia · Odendaalsrus · Hennenman · Ventersburg · Allanridge<br>Progress is updated by the municipality. · v3<br><button class="pill" id="slogin">🔐 Staff login</button></footer>
+<footer>Matjhabeng Local Municipality · Welkom · Virginia · Odendaalsrus · Hennenman · Ventersburg · Allanridge<br>Progress is updated by the municipality. · v4<br><button class="pill" id="slogin">🔐 Staff login</button></footer>
 
 <script>
 const SB="https://jgqujzryqbxpvbpanabr.supabase.co",KEY="sb_publishable_Akb2VksqTzWKmCHRKZ2W6A_7CvDBOwK",WA="27733135216";
@@ -227,17 +233,24 @@ bars(d,p);const g=document.createElement("div");g.className="stages";
 ST.forEach(([n],i)=>{const x=document.createElement("button");x.textContent=n;x.setAttribute("aria-pressed",i===r.stage);x.onclick=async()=>{x.disabled=true;try{await rpc("staff_set_stage",{t:tok,p_id:r.id,p_stage:i});staffList()}catch(z){m.hidden=false;m.textContent="Could not save. Please try again.";x.disabled=false}};g.appendChild(x)});
 d.appendChild(g);L.appendChild(d)})}
 catch(e){L.innerHTML="";if(String(e.message).includes("unauthorized")){out();tab(1)}else{m.hidden=false;m.textContent="Could not load reports. Check your signal and tap Refresh."}}}
-const RP={day:"Daily",week:"Weekly",month:"Monthly"};
-document.querySelectorAll(".rbtn").forEach(b=>b.onclick=()=>pdf(b.dataset.r,b));
-async function pdf(k,btn){const m=$("#rmsg");m.hidden=true;
-if(!window.jspdf||!window.jspdf.jsPDF||!window.jspdf.jsPDF.API.autoTable){m.hidden=false;m.textContent="The PDF tool is still loading or could not load. Check your signal and try again.";return}
-const lab=btn.innerHTML;btn.innerHTML="<span>⏳</span>Preparing…";btn.disabled=true;
-try{const rows=await rpc("staff_list",{t:tok}),now=new Date(),from=new Date(now);
-if(k==="week")from.setDate(from.getDate()-6);if(k==="month")from.setDate(1);from.setHours(0,0,0,0);
-makePdf(k,rows.filter(r=>new Date(r.created_at)>=from),from,now)}
-catch(e){m.hidden=false;m.textContent=String(e.message).includes("unauthorized")?"Session expired. Please log in again.":"Could not create the report. Check your signal and try again."}
+const iso=x=>x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0");
+function preset(k){const t=new Date(),f=new Date(t);if(k==="week")f.setDate(f.getDate()-6);if(k==="month")f.setDate(1);$("#rf").value=iso(f);$("#rt").value=iso(t);document.querySelectorAll(".rbtn").forEach(b=>b.setAttribute("aria-pressed",b.dataset.r===k))}
+document.querySelectorAll(".rbtn").forEach(b=>b.onclick=()=>preset(b.dataset.r));
+["#rf","#rt"].forEach(i=>{$(i).max=iso(new Date());$(i).onchange=()=>document.querySelectorAll(".rbtn").forEach(b=>b.setAttribute("aria-pressed","false"))});
+$("#rgo").onclick=()=>pdf($("#rgo"));preset("day");
+async function pdf(btn){const m=$("#rmsg");m.hidden=true;
+const bad=t=>{m.hidden=false;m.textContent=t};
+if(!window.jspdf||!window.jspdf.jsPDF||!window.jspdf.jsPDF.API.autoTable)return bad("The PDF tool is still loading or could not load. Check your signal and try again.");
+const f=$("#rf").value,t=$("#rt").value;
+if(!f||!t)return bad("Please choose both dates.");
+const from=new Date(f+"T00:00:00"),to=new Date(t+"T00:00:00");
+if(from>to)return bad("The start date must be on or before the end date.");
+const end=new Date(to);end.setDate(end.getDate()+1);
+const lab=btn.innerHTML;btn.innerHTML="⏳ Preparing…";btn.disabled=true;
+try{const rows=await rpc("staff_report",{t:tok,p_from:from.toISOString(),p_to:end.toISOString()});makePdf(rows,from,to)}
+catch(e){bad(String(e.message).includes("unauthorized")?"Session expired. Please log in again.":"Could not create the report. Check your signal and try again.")}
 btn.innerHTML=lab;btn.disabled=false}
-function makePdf(k,R,from,now){
+function makePdf(R,from,to){const now=new Date(),days=Math.round((to-from)/864e5)+1,k=days===1?"Daily":days===7?"Weekly":(from.getDate()===1&&new Date(to.getFullYear(),to.getMonth()+1,0).getDate()===to.getDate()&&from.getMonth()===to.getMonth()&&from.getFullYear()===to.getFullYear())?"Monthly":"Custom";
 const d=new window.jspdf.jsPDF({unit:"mm",format:"a4"}),W=210,G=[11,122,59];
 const cl=t=>String(t==null?"":t).replace(/[“”]/g,'"').replace(/[‘’]/g,"'").replace(/[^\x20-\x7E\xA0-\xFF\n]/g,"?");
 const fmt=x=>x.toLocaleDateString("en-ZA",{day:"2-digit",month:"short",year:"numeric"}),hm=x=>String(x.getHours()).padStart(2,"0")+":"+String(x.getMinutes()).padStart(2,"0");
@@ -245,8 +258,8 @@ d.setFillColor(...G);d.rect(0,0,W,34,"F");
 d.setFillColor(255,255,255);d.roundedRect(10,4,19,26,2,2,"F");
 try{d.addImage(document.querySelector("header img").src,"PNG",12.5,5.2,14,23.5)}catch(e){}
 d.setTextColor(255,255,255);d.setFont("helvetica","bold");d.setFontSize(17);d.text("Thusa Matjhabeng",34,14);
-d.setFontSize(11);d.text(RP[k]+" Service Report",34,21);d.setFont("helvetica","normal");d.setFontSize(9);d.text("Matjhabeng Local Municipality",34,27);
-d.text(k==="day"?fmt(now):fmt(from)+" to "+fmt(now),W-12,14,{align:"right"});d.text("Generated "+fmt(now)+" "+hm(now),W-12,20,{align:"right"});
+d.setFontSize(11);d.text((k==="Custom"?"":k+" ")+"Service Report",34,21);d.setFont("helvetica","normal");d.setFontSize(9);d.text("Matjhabeng Local Municipality",34,27);
+d.text(days===1?fmt(from):fmt(from)+" to "+fmt(to),W-12,14,{align:"right"});d.text("Generated "+fmt(now)+" "+hm(now),W-12,20,{align:"right"});
 const n=R.length,fx=R.filter(r=>r.stage===3).length,wip=R.filter(r=>r.stage===2).length,rate=n?Math.round(fx/n*100):0;
 [["Total reports",n,G],["Fixed",fx,[31,162,74]],["Being fixed",wip,[232,137,12]],["Waiting",n-fx-wip,[217,60,47]]].forEach(([l,v,c],i)=>{const x=12+i*46;d.setFillColor(243,247,244);d.roundedRect(x,42,43,22,3,3,"F");d.setTextColor(...c);d.setFont("helvetica","bold");d.setFontSize(20);d.text(String(v),x+5,54);d.setFont("helvetica","normal");d.setFontSize(9);d.setTextColor(90,100,95);d.text(l,x+5,60)});
 d.setFontSize(10);d.setTextColor(20,35,26);d.text("Resolution rate: "+rate+"%",12,73);
@@ -259,8 +272,8 @@ d.autoTable({startY:y+3,head:[["ID","Date","Problem","Location","Notes","Status"
 body:R.map(r=>{const t=new Date(r.created_at);return[r.id,fmt(t)+"\n"+hm(t),cl(r.category),cl(r.area)+(r.lat!=null?"\nGPS "+Number(r.lat).toFixed(4)+", "+Number(r.lng).toFixed(4):""),cl(r.note)||"-",ST[r.stage][0]+" "+ST[r.stage][1]+"%"]}),
 theme:"striped",headStyles:{fillColor:G},styles:{fontSize:8,cellPadding:2,overflow:"linebreak"},columnStyles:{0:{cellWidth:24},1:{cellWidth:22},2:{cellWidth:28},3:{cellWidth:42},5:{cellWidth:26}},margin:{left:12,right:12},
 didParseCell:h=>{if(h.section==="body"&&h.column.index===5){const s=R[h.row.index].stage;h.cell.styles.textColor=s===3?[31,162,74]:s===2?[200,110,0]:[217,60,47];h.cell.styles.fontStyle="bold"}}})}
-const P=d.getNumberOfPages();for(let i=1;i<=P;i++){d.setPage(i);d.setFont("helvetica","normal");d.setFontSize(8);d.setTextColor(120,130,125);d.text("Thusa Matjhabeng  |  "+RP[k]+" report  |  Page "+i+" of "+P,W/2,290,{align:"center"})}
-d.save("Thusa-Matjhabeng-"+RP[k]+"-Report-"+now.toISOString().slice(0,10)+".pdf")}
+const P=d.getNumberOfPages();for(let i=1;i<=P;i++){d.setPage(i);d.setFont("helvetica","normal");d.setFontSize(8);d.setTextColor(120,130,125);d.text("Thusa Matjhabeng  |  "+k+" report  |  Page "+i+" of "+P,W/2,290,{align:"center"})}
+d.save("Thusa-Matjhabeng-"+k+"-Report-"+iso(from)+(days>1?"_to_"+iso(to):"")+".pdf")}
 count();banners();gate();sync();setInterval(sync,60000);
 </script>
 </body>
