@@ -77,6 +77,15 @@ label.btn{cursor:pointer}
 .dl input{width:100%;margin:0;padding:12px;font:inherit;border:2px solid var(--bd);border-radius:12px;background:var(--bg);color:var(--tx);color-scheme:light}
 :root[data-theme="dark"] .dl input{color-scheme:dark}
 .rbtn[aria-pressed="true"]{outline:3px solid var(--tx);outline-offset:2px}
+select{width:100%;padding:14px;font:inherit;border:2px solid var(--bd);border-radius:14px;background:var(--bg);color:var(--tx);margin-top:10px}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kpi{background:var(--bg);border:2px solid var(--bd);border-radius:14px;padding:12px 8px;text-align:center}
+.kpi span{font-size:1.4rem}.kpi b{display:block;font-size:1.7rem;line-height:1.2}.kpi small{display:block;color:var(--mut);font-size:.78rem;line-height:1.2}
+.kpi.g b{color:var(--grn)}.kpi.r b{color:var(--red)}
+.bar2{display:flex;height:16px;border-radius:8px;background:var(--bd);overflow:hidden}.bar2 i{display:block;height:100%}
+.stk{margin:0 0 12px}.stkt{display:flex;justify-content:space-between;gap:8px;margin-bottom:4px}.stk small{color:var(--mut);font-size:.78rem}
+.dh{margin:18px 0 8px;font-size:1.05rem}
+.tw{overflow-x:auto}.tw table{width:100%;border-collapse:collapse;font-size:.85rem}.tw th,.tw td{padding:8px 6px;text-align:right;border-bottom:1px solid var(--bd)}.tw th:first-child,.tw td:first-child{text-align:left}
 </style>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
@@ -107,6 +116,7 @@ label.btn{cursor:pointer}
 <div class="card"><h2><span class="num">3</span>Where is it?</h2><p class="hint">Stand next to the problem and tap the button.</p>
 <button class="btn" id="gps">📍 Use my location</button>
 <p class="ok" id="locok" hidden></p><p class="err" id="locerr" hidden></p>
+<select id="town" aria-label="Town"><option value="">Choose your town…</option><option value="Welkom">Welkom (incl. Thabong)</option><option value="Virginia">Virginia (incl. Meloding)</option><option value="Odendaalsrus">Odendaalsrus (incl. Kutlwanong)</option><option value="Hennenman">Hennenman (incl. Phomolong)</option><option value="Ventersburg">Ventersburg (incl. Tshepong)</option><option value="Allanridge">Allanridge (incl. Nyakallong)</option><option value="Other area">Other area</option></select>
 <input type="text" id="area" placeholder="Street or area (e.g. Welkom, Thabong…)" aria-label="Street or area"></div>
 
 <div class="card"><h2><span class="num">4</span>Tell us more <small style="font-weight:400">(optional)</small></h2><p class="hint">Example: “Big hole, cars are getting damaged.”</p>
@@ -130,14 +140,16 @@ label.btn{cursor:pointer}
 <div class="fld"><span>🔑</span><input type="password" id="lp" placeholder="Password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Password"></div>
 <button class="btn go" id="lgo">🔓 Log in</button><p class="err" id="lerr" hidden></p></div>
 <div id="pn" hidden>
+<div class="tabs"><button class="tab" id="s1" aria-selected="true">📊 Dashboard</button><button class="tab" id="s2" aria-selected="false">🗂️ Reports</button></div>
+<div id="sv1"><button class="btn alt" id="dref" style="margin:0 0 12px">🔄 Refresh dashboard</button><div class="card" id="dash"></div>
 <div class="card"><h2>📄 PDF reports</h2><p class="hint">Tap a quick option, or choose your own dates, then download.</p>
 <div class="rgrid"><button class="rbtn" aria-pressed="false" data-r="day"><span>📅</span>Daily<small>Today</small></button><button class="rbtn" aria-pressed="false" data-r="week"><span>🗓️</span>Weekly<small>Last 7 days</small></button><button class="rbtn" aria-pressed="false" data-r="month"><span>📆</span>Monthly<small>This month</small></button></div>
 <div class="row" style="margin-top:14px"><label class="dl">📅 From<input type="date" id="rf"></label><label class="dl">📅 To<input type="date" id="rt"></label></div>
 <button class="btn go" id="rgo">📥 Download PDF report</button>
-<p class="err" id="rmsg" hidden></p></div>
-<button class="btn alt" id="sref" style="margin:0 0 12px">🔄 Refresh reports</button>
+<p class="err" id="rmsg" hidden></p></div></div>
+<div id="sv2" hidden><button class="btn alt" id="sref" style="margin:0 0 12px">🔄 Refresh reports</button>
 <p class="err" id="smsg" hidden></p>
-<div id="slist"></div>
+<div id="slist"></div></div>
 <button class="btn out" id="lout">🚪 Log out</button>
 </div>
 </section>
@@ -146,7 +158,7 @@ label.btn{cursor:pointer}
 <a class="wa" id="wa" href="https://wa.me/27733135216?text=Hi%20Matjhabeng%20Municipality%2C%20I%20need%20help%20with%20a%20problem." target="_blank" rel="noopener" aria-label="Chat on WhatsApp">
 <svg viewBox="0 0 32 32"><path d="M16 3a13 13 0 0 0-11 19.8L3 29l6.4-2A13 13 0 1 0 16 3zm0 2.4a10.6 10.6 0 1 1-5.6 19.6l-.4-.2-3.8 1.2 1.2-3.7-.3-.4A10.6 10.6 0 0 1 16 5.4zm-4 5.2c-.3 0-.8.1-1.2.6-.4.5-1.5 1.4-1.5 3.500s1.600 4.100 1.800 4.400c.2.300 3.100 4.900 7.600 6.700 3.700 1.500 4.500 1.200 5.300 1.100.8-.1 2.600-1.100 3-2.100.4-1 .4-1.900.3-2.100-.1-.2-.4-.3-.8-.5l-2.700-1.300c-.4-.1-.6-.2-.9.200l-1.200 1.500c-.2.300-.5.300-.9.100-.4-.2-1.700-.6-3.200-2-1.200-1.100-2-2.400-2.200-2.800-.2-.4 0-.6.200-.8l.6-.7c.2-.2.300-.4.400-.7.100-.3.100-.5 0-.7l-1.200-3c-.3-.8-.7-.7-.9-.7z"/></svg></a>
 
-<footer>Matjhabeng Local Municipality · Welkom · Virginia · Odendaalsrus · Hennenman · Ventersburg · Allanridge<br>Progress is updated by the municipality. · v4<br><button class="pill" id="slogin">🔐 Staff login</button></footer>
+<footer>Matjhabeng Local Municipality · Welkom · Virginia · Odendaalsrus · Hennenman · Ventersburg · Allanridge<br>Progress is updated by the municipality. · v5<br><button class="pill" id="slogin">🔐 Staff login</button></footer>
 
 <script>
 const SB="https://jgqujzryqbxpvbpanabr.supabase.co",KEY="sb_publishable_Akb2VksqTzWKmCHRKZ2W6A_7CvDBOwK",WA="27733135216";
@@ -168,7 +180,7 @@ let t0=null;try{t0=localStorage.getItem("thusa_t")}catch(e){}
 setTheme(t0||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light"));
 $("#theme").onclick=()=>setTheme(root.dataset.theme==="dark"?"light":"dark");
 
-function tab(n){[1,2,3].forEach(i=>{$("#p"+i).hidden=i!==n;$("#t"+i).setAttribute("aria-selected",i===n)});if(n===2)render();if(n===3){gate();staffList()}window.scrollTo(0,0)}
+function tab(n){[1,2,3].forEach(i=>{$("#p"+i).hidden=i!==n;$("#t"+i).setAttribute("aria-selected",i===n)});if(n===2)render();if(n===3){gate();if(tok)sub(sv)}window.scrollTo(0,0)}
 [1,2,3].forEach(i=>$("#t"+i).onclick=()=>tab(i));
 $("#slogin").onclick=()=>tab(3);
 
@@ -187,15 +199,16 @@ function shrink(f){return new Promise(r=>{const im=new Image();im.onload=()=>{co
 async function up(f,id,i){try{const b=await shrink(f);if(!b)return null;const p=id+"/"+i+"-"+Math.random().toString(36).slice(2,8)+".jpg",r=await api("/storage/v1/object/report-photos/"+p,{method:"POST",headers:{"Content-Type":"image/jpeg"},body:b});return r.ok?SB+"/storage/v1/object/public/report-photos/"+p:null}catch(e){return null}}
 $("#send").onclick=async()=>{const e=$("#err"),area=$("#area").value.trim(),btn=$("#send");
 if(!cat){e.hidden=false;e.textContent="Please tap what the problem is (step 1).";return}
+if(!$("#town").value){e.hidden=false;e.textContent="Please choose your town (step 3).";return}
 if(!loc&&!area){e.hidden=false;e.textContent="Please share your location or type the street or area (step 3).";return}
 e.hidden=true;btn.disabled=true;btn.textContent="⏳ Sending… please wait";
 const id="MJB-"+Date.now().toString(36).toUpperCase().slice(-6),when=new Date().toLocaleString("en-ZA"),note=$("#note").value.trim();
 let urls=[],ok=false;
 try{urls=(await Promise.all(photos.slice(0,6).map((f,i)=>up(f,id,i)))).filter(Boolean);
-const r=await api("/rest/v1/reports",{method:"POST",headers:{"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({id,category:cat,area:area||null,lat:loc?+loc.lat:null,lng:loc?+loc.lng:null,note:note||null,photos:urls})});ok=r.ok}catch(x){}
+const r=await api("/rest/v1/reports",{method:"POST",headers:{"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({id,town:$("#town").value,category:cat,area:area||null,lat:loc?+loc.lat:null,lng:loc?+loc.lng:null,note:note||null,photos:urls})});ok=r.ok}catch(x){}
 btn.disabled=false;btn.textContent="✅ Send my report";
 last={id,cat,area,loc,note,when,stage:0,sync:ok};reports.unshift(last);save();count();
-const text="*NEW MUNICIPAL REPORT – Thusa Matjhabeng*\nReport ID: "+id+"\nProblem: "+cat+"\nDate: "+when+"\n\n*LOCATION*\nStreet/Area: "+(area||"Not given")+"\nGPS: "+(loc?loc.lat+", "+loc.lng:"Not shared")+"\nMap: "+(loc?"https://maps.google.com/?q="+loc.lat+","+loc.lng:"-")+"\n\n*NOTES*\n"+(note||"None")+"\n\n*PROGRESS*\n"+bar(10)+" – Reported\n\nPhotos: "+(urls.length?"\n"+urls.join("\n"):"None");
+const text="*NEW MUNICIPAL REPORT – Thusa Matjhabeng*\nReport ID: "+id+"\nProblem: "+cat+"\nDate: "+when+"\n\n*LOCATION*\nTown: "+$("#town").value+"\nStreet/Area: "+(area||"Not given")+"\nGPS: "+(loc?loc.lat+", "+loc.lng:"Not shared")+"\nMap: "+(loc?"https://maps.google.com/?q="+loc.lat+","+loc.lng:"-")+"\n\n*NOTES*\n"+(note||"None")+"\n\n*PROGRESS*\n"+bar(10)+" – Reported\n\nPhotos: "+(urls.length?"\n"+urls.join("\n"):"None");
 last.text=text;
 $("#wsend").href="https://wa.me/"+WA+"?text="+encodeURIComponent(text);
 $("#tip").textContent=ok?"✅ Saved in the municipality system. Your Report ID is "+id+". Follow it in “My reports”.":"⚠️ We could not save it online (no signal?). Please still send it on WhatsApp so the team gets it.";
@@ -224,14 +237,43 @@ else if(!t)e.textContent="Wrong username or password.";
 else{tok=t;try{sessionStorage.setItem("thusa_s",t)}catch(x){}$("#lp").value="";e.hidden=true;tab(3)}}
 catch(x){e.textContent="Could not reach the system ("+String(x.message).slice(0,80)+"). Check your signal and try again."}b.disabled=false;b.textContent="🔓 Log in"};
 $("#lout").onclick=()=>{out();tab(1)};$("#sref").onclick=()=>staffList();
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+let sv=1;
+function sub(n){sv=n;[1,2].forEach(i=>{$("#sv"+i).hidden=i!==n;$("#s"+i).setAttribute("aria-selected",i===n)});n===1?dash():staffList()}
+$("#s1").onclick=()=>sub(1);$("#s2").onclick=()=>sub(2);$("#dref").onclick=()=>dash();
+const dur=h=>h==null?"–":h<48?h+" h":(h/24).toFixed(1)+" days";
+function group(P,title,rows){P.appendChild(el("h3","dh",title));if(!rows.length){P.appendChild(el("p","hint","No data yet."));return}
+const mx=Math.max(...rows.map(r=>r.total));
+rows.forEach(r=>{const w=el("div","stk"),t=el("div","stkt"),b=el("div","bar2");t.append(el("b",null,r.name),el("span",null,r.total));
+[[r.resolved,"var(--grn)"],[r.open-r.overdue,"var(--org)"],[r.overdue,"var(--red)"]].forEach(([n,c])=>{if(n>0){const i=el("i");i.style.width=n/mx*100+"%";i.style.background=c;b.appendChild(i)}});
+w.append(t,b,el("small",null,"✅ "+r.resolved+" resolved · ⏳ "+(r.open-r.overdue)+" open · ⚠️ "+r.overdue+" overdue"));P.appendChild(w)})}
+async function dash(){const D=$("#dash");D.innerHTML='<p class="hint">Loading live figures…</p>';
+try{const x=await rpc("staff_dashboard",{t:tok});D.innerHTML="";
+const k=el("div","kpis");
+[["📥","Total complaints received",x.total,""],["📂","Open complaints",x.open,""],["✅","Resolved complaints",x.resolved,"g"],["⚠️","Overdue complaints",x.overdue,x.overdue?"r":""],["⏱️","Average resolution time",dur(x.avg_hours),""],["📈","Resolution rate",(x.total?Math.round(x.resolved/x.total*100):0)+"%",""]]
+.forEach(([i,l,v,c])=>{const t=el("div","kpi "+c);t.append(el("span",null,i),el("b",null,v),el("small",null,l));k.appendChild(t)});
+D.appendChild(k);
+group(D,"🏢 Complaints by department",x.by_dept);group(D,"📍 Complaints by geographical area",x.by_area);
+D.appendChild(el("h3","dh","📅 Monthly service-delivery performance"));
+const tw=el("div","tw"),tb=el("table");tb.innerHTML="<tr><th>Month</th><th>Received</th><th>Resolved</th><th>Avg days</th><th>On time</th></tr>";
+x.monthly.slice().reverse().forEach(m=>{const[y,mo]=m.month.split("-"),pc=m.resolved?Math.round(m.on_time/m.resolved*100):null,tr=tb.insertRow();
+[new Date(+y,mo-1,1).toLocaleDateString("en-ZA",{month:"short",year:"numeric"}),m.received,m.resolved,m.avg_days==null?"–":m.avg_days,pc==null?"–":pc+"%"].forEach((v,i)=>{const td=tr.insertCell();td.textContent=v;if(i===4&&pc!=null)td.style.cssText="font-weight:700;color:"+(pc>=80?"var(--grn)":pc>=50?"var(--org)":"var(--red)")})});
+tw.appendChild(tb);D.appendChild(tw);
+D.appendChild(el("p","hint","Resolved = marked Fixed. Overdue = still open after the target time for its problem type ("+x.sla.map(q=>q.category+" "+q.days+"d").join(", ")+"). On time = fixed within that target. Live from the database, updated "+new Date().toLocaleString("en-ZA")+"."))}
+catch(e){D.innerHTML="";if(String(e.message).includes("unauthorized")){out();tab(1)}else D.appendChild(el("p","err","Could not load the dashboard. Check your signal and tap Refresh."))}}
 async function staffList(){if(!tok)return;const L=$("#slist"),m=$("#smsg");m.hidden=true;L.innerHTML='<p class="hint">Loading…</p>';
 try{const rows=await rpc("staff_list",{t:tok});L.innerHTML="";if(!rows.length){L.innerHTML='<p class="hint">No reports yet.</p>';return}
-rows.forEach(r=>{const[d,p]=card({id:r.id,cat:r.category,area:r.area,note:r.note,stage:r.stage},new Date(r.created_at).toLocaleString("en-ZA"));
+rows.forEach(r=>{const[d]=card({id:r.id,cat:r.category,area:[r.town,r.area].filter(Boolean).join(" · "),note:r.note,stage:r.stage},new Date(r.created_at).toLocaleString("en-ZA"));
 if(r.lat!=null){const a=document.createElement("a");a.href="https://maps.google.com/?q="+r.lat+","+r.lng;a.target="_blank";a.rel="noopener";a.textContent="📍 Open map";a.style.cssText="display:block;margin:0 0 10px;font-weight:700;color:var(--pri)";d.appendChild(a)}
 if(r.photos.length){const th=document.createElement("div");th.className="thumbs";th.style.margin="0 0 10px";r.photos.forEach(u=>{const a=document.createElement("a"),im=new Image();a.href=u;a.target="_blank";a.rel="noopener";im.src=u;im.alt="Photo";a.appendChild(im);th.appendChild(a)});d.appendChild(th)}
-bars(d,p);const g=document.createElement("div");g.className="stages";
-ST.forEach(([n],i)=>{const x=document.createElement("button");x.textContent=n;x.setAttribute("aria-pressed",i===r.stage);x.onclick=async()=>{x.disabled=true;try{await rpc("staff_set_stage",{t:tok,p_id:r.id,p_stage:i});staffList()}catch(z){m.hidden=false;m.textContent="Could not save. Please try again.";x.disabled=false}};g.appendChild(x)});
-d.appendChild(g);L.appendChild(d)})}
+const bw=el("div"),draw=()=>{bw.innerHTML="";bars(bw,ST[r.stage][1])};draw();
+let sel=r.stage;const g=el("div","stages"),sv2=el("button","btn go"),msg=el("div");msg.hidden=true;
+const upd=()=>{[...g.children].forEach((x,j)=>x.setAttribute("aria-pressed",j===sel));sv2.disabled=sel===r.stage;sv2.textContent=sel===r.stage?"💾 No changes to save":"💾 Save changes"};
+ST.forEach(([n],i)=>{const x=el("button",null,n);x.onclick=()=>{sel=i;msg.hidden=true;upd()};g.appendChild(x)});
+sv2.onclick=async()=>{sv2.disabled=true;sv2.textContent="⏳ Saving…";msg.hidden=false;msg.className="";
+try{const v=await rpc("staff_save",{t:tok,p_id:r.id,p_stage:sel});if(v!==sel)throw new Error("mismatch");r.stage=sel;msg.className="ok";msg.textContent="✅ Saved successfully. "+r.id+" is now “"+ST[sel][0]+"”.";draw()}
+catch(z){msg.className="err";msg.textContent=String(z.message).includes("unauthorized")?"Your session expired. Please log in again.":"❌ Could not save. Please check your signal and try again."}upd()};
+d.append(bw,g,sv2,msg);upd();L.appendChild(d)})}
 catch(e){L.innerHTML="";if(String(e.message).includes("unauthorized")){out();tab(1)}else{m.hidden=false;m.textContent="Could not load reports. Check your signal and tap Refresh."}}}
 const iso=x=>x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0");
 function preset(k){const t=new Date(),f=new Date(t);if(k==="week")f.setDate(f.getDate()-6);if(k==="month")f.setDate(1);$("#rf").value=iso(f);$("#rt").value=iso(t);document.querySelectorAll(".rbtn").forEach(b=>b.setAttribute("aria-pressed",b.dataset.r===k))}
@@ -269,7 +311,7 @@ else{const cats={};R.forEach(r=>{const c=cats[r.category]=cats[r.category]||[0,0
 d.autoTable({startY:80,head:[["Problem type","Reports","Fixed"]],body:Object.entries(cats).map(([c,v])=>[cl(c),v[0],v[1]]),theme:"grid",headStyles:{fillColor:G},styles:{fontSize:9},margin:{left:12,right:12},tableWidth:100});
 const y=d.lastAutoTable.finalY+9;d.setFont("helvetica","bold");d.setFontSize(12);d.setTextColor(20,35,26);d.text("Report details",12,y);
 d.autoTable({startY:y+3,head:[["ID","Date","Problem","Location","Notes","Status"]],
-body:R.map(r=>{const t=new Date(r.created_at);return[r.id,fmt(t)+"\n"+hm(t),cl(r.category),cl(r.area)+(r.lat!=null?"\nGPS "+Number(r.lat).toFixed(4)+", "+Number(r.lng).toFixed(4):""),cl(r.note)||"-",ST[r.stage][0]+" "+ST[r.stage][1]+"%"]}),
+body:R.map(r=>{const t=new Date(r.created_at);return[r.id,fmt(t)+"\n"+hm(t),cl(r.category),(r.town?cl(r.town)+" - ":"")+cl(r.area)+(r.lat!=null?"\nGPS "+Number(r.lat).toFixed(4)+", "+Number(r.lng).toFixed(4):""),cl(r.note)||"-",ST[r.stage][0]+" "+ST[r.stage][1]+"%"]}),
 theme:"striped",headStyles:{fillColor:G},styles:{fontSize:8,cellPadding:2,overflow:"linebreak"},columnStyles:{0:{cellWidth:24},1:{cellWidth:22},2:{cellWidth:28},3:{cellWidth:42},5:{cellWidth:26}},margin:{left:12,right:12},
 didParseCell:h=>{if(h.section==="body"&&h.column.index===5){const s=R[h.row.index].stage;h.cell.styles.textColor=s===3?[31,162,74]:s===2?[200,110,0]:[217,60,47];h.cell.styles.fontStyle="bold"}}})}
 const P=d.getNumberOfPages();for(let i=1;i<=P;i++){d.setPage(i);d.setFont("helvetica","normal");d.setFontSize(8);d.setTextColor(120,130,125);d.text("Thusa Matjhabeng  |  "+k+" report  |  Page "+i+" of "+P,W/2,290,{align:"center"})}
